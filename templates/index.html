@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather App India</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="container py-5">
+
+    <h1 class="text-center mb-4">🌤️ Premium Weather App (India)</h1>
+
+    <!-- Search -->
+    <form method="POST" class="d-flex justify-content-center mb-4">
+      <input type="text" name="city" class="form-control w-50" placeholder="Enter Indian city or state (e.g. Surat, Delhi)" required>
+      <button type="submit" class="btn btn-primary ms-2">Get Weather</button>
+    </form>
+
+    <!-- Error -->
+    {% if error %}
+      <div class="alert alert-danger text-center">{{ error }}</div>
+    {% endif %}
+
+    <!-- Current Weather -->
+    {% if weather %}
+    <div class="card shadow-lg mb-4 text-center">
+      <div class="card-body">
+        <h2>{{ weather.city }} ({{ weather.country }})</h2>
+        <img src="http://openweathermap.org/img/wn/{{ weather.icon }}@4x.png" alt="icon">
+        <h3 class="display-5">{{ weather.temperature }} °C</h3>
+        <p class="fs-5">💧 {{ weather.humidity }} % | 🌬️ {{ weather.wind_speed }} m/s | ☁️ {{ weather.condition }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Forecast -->
+    {% if forecast %}
+    <h2 class="text-center mb-3">📅 5-Day Forecast</h2>
+    <div class="row row-cols-1 row-cols-md-5 g-3 mb-4">
+      {% for f in forecast %}
+      <div class="col">
+        <div class="card h-100 text-center forecast-card shadow-sm">
+          <div class="card-body">
+            <h6>{{ f.date }}</h6>
+            <img src="http://openweathermap.org/img/wn/{{ f.icon }}@2x.png" alt="icon">
+            <p class="fs-5">{{ f.temp }} °C</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Chart -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <canvas id="forecastChart" height="100"></canvas>
+      </div>
+    </div>
+
+    <script>
+      const labels = {{ forecast | map(attribute='date') | list | safe }};
+      const temps = {{ forecast | map(attribute='temp') | list | safe }};
+
+      const ctx = document.getElementById('forecastChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Avg Temp (°C)',
+            data: temps,
+            borderColor: '#00c6ff',
+            backgroundColor: 'rgba(0,198,255,0.2)',
+            fill: true,
+            tension: 0.3,
+            pointStyle: 'circle',
+            pointRadius: 6,
+            pointHoverRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: true } },
+          scales: {
+            x: { title: { display: true, text: 'Date' } },
+            y: { title: { display: true, text: 'Temperature (°C)' } }
+          }
+        }
+      });
+    </script>
+    {% endif %}
+
+  </div>
+</body>
+</html>
